@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EDUMATE - Login / Signup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #CBC3E3 0%, #D8BFD8 50%, #E0B0FF 100%);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .container {
+    width: 360px;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  h2 {
+    margin-bottom: 10px;
+    color: #333;
+  }
+
+  input {
+    width: 90%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    font-size: 15px;
+  }
+
+  button {
+    width: 95%;
+    padding: 12px;
+    background: linear-gradient(135deg, #CBC3E3, #D8BFD8);
+    color: #333;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 12px;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: linear-gradient(135deg, #D8BFD8, #E0B0FF);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(203, 195, 227, 0.3);
+  }
+
+  #toggle-link {
+    display: block;
+    margin-top: 12px;
+    color: #2575fc;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+  <h2 id="form-title">Login</h2>
+
+  <form id="auth-form">
+    <input type="email" id="email" placeholder="Email" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button type="submit">Login</button>
+  </form>
+
+  <span id="toggle-link">Don't have an account? Sign Up</span>
+</div>
+
+<script src="js/api-config.js"></script>
+<script>
+// ----- CHECK PROTOCOL AND SETUP APPROPRIATE MODE -----
+let isFileProtocol = window.location.protocol === 'file:';
+let apiBaseUrl = isFileProtocol ? '' : '';
+
+if (isFileProtocol) {
+  // Show a warning banner but allow the page to work
+  document.body.insertAdjacentHTML('afterbegin', `
+    <div id="protocol-warning" style="
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      color: #856404;
+      padding: 12px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      position: relative;
+    ">
+      ⚠️ <strong>Offline Mode:</strong> Running from local file. Authentication will be simulated for demo purposes.
+      <button onclick="this.parentElement.style.display='none'" style="
+        float: right;
+        background: none;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        color: #856404;
+      ">×</button>
+      <br><small>For full server functionality, use: <code>http://127.0.0.1:3000/auth.html</code></small>
+    </div>
+  `);
+
+  // Adjust the body padding to account for the warning
+  document.body.style.paddingTop = '20px';
+}
+
+// ----- TOGGLE LOGIN ↔ SIGNUP -----
+const toggleLink = document.getElementById("toggle-link");
+const formTitle = document.getElementById("form-title");
+const authForm = document.getElementById("auth-form");
+
+toggleLink.addEventListener("click", () => {
+  if (formTitle.textContent === "Login") {
+    formTitle.textContent = "Sign Up";
+    authForm.innerHTML = `
+      <input type="text" id="name" placeholder="Name" required />
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit">Sign Up</button>
+    `;
+    toggleLink.textContent = "Already have an account? Login";
+  } else {
+    formTitle.textContent = "Login";
+    authForm.innerHTML = `
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit">Login</button>
+    `;
+    toggleLink.textContent = "Don't have an account? Sign Up";
+  }
+});
+
+// ----- CALL BACKEND API -----
+document.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const mode = formTitle.textContent.toLowerCase(); // login or sign up
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  // Handle file:// protocol (offline mode)
+  if (isFileProtocol) {
+    // Simulate login/signup for demo purposes
+    if (!email || !password) {
+      alert("Please fill in all fields");
+      return;
+    }
+
+    if (password.length < 3) {
+      alert("Password must be at least 3 characters long");
+      return;
+    }
+
+    // Simulate successful login/signup
+    alert(`${mode === 'sign up' ? 'Signup' : 'Login'} successful! (Offline Mode)\n\nIn offline mode, you can explore the UI but backend features are limited.`);
+
+    // Simulate token storage
+    localStorage.setItem("token", "offline-demo-token-" + Date.now());
+    localStorage.setItem("user", JSON.stringify({
+      email: email,
+      name: mode === 'sign up' ? document.getElementById("name").value : "Demo User"
+    }));
+
+    // Redirect to dashboard (which may not work fully in offline mode)
+    window.location.href = "dashboard.html";
+    return;
+  }
+
+  // Online mode - make actual API calls
+  let url = "";
+  let body = {};
+
+  if (mode === "sign up") {
+    url = window.API_CONFIG ? window.API_CONFIG.apiUrl('auth/signup') : `${window.location.origin}/api/auth/signup`;
+    body = {
+      name: document.getElementById("name").value,
+      email,
+      password
+    };
+  } else {
+    url = window.API_CONFIG ? window.API_CONFIG.apiUrl('auth/login') : `${window.location.origin}/api/auth/login`;
+    body = { email, password };
+  }
+
+  try {
+    console.log("Attempting to fetch:", url);
+    console.log("Request body:", body);
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+
+    console.log("Response status:", response.status);
+    console.log("Response headers:", Object.fromEntries(response.headers.entries()));
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Response error:", errorText);
+      alert(`HTTP Error ${response.status}: ${errorText}`);
+      return;
+    }
+
+    const result = await response.json();
+    console.log("Response result:", result);
+    alert(result.message);
+
+    if (result.success && result.token) {
+      localStorage.setItem("token", result.token);
+      window.location.href = "dashboard.html";
+    }
+  } catch (error) {
+    console.error("Fetch error details:", {
+      message: error.message,
+      name: error.name,
+      stack: error.stack
+    });
+
+    if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+      alert(`Network Error: Cannot connect to server\n\nPlease ensure:\n1. Backend server is running on port 5000\n2. You're accessing this page via http://127.0.0.1:3000\n3. No firewall/antivirus is blocking the connection\n\nError: ${error.message}`);
+    } else {
+      alert(`Error: ${error.message}`);
+    }
+  }
+});
+</script>
+
+</body>
+</html>

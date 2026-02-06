@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chatbot API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 30px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 8px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; padding: 10px; }
+        input, select { width: 100%; padding: 8px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>🤖 Chatbot API Test</h1>
+
+    <!-- Doubt Resolution Test -->
+    <div class="test-section">
+        <h2>Doubt Resolution Test</h2>
+        <select id="subject">
+            <option value="mathematics">Mathematics</option>
+            <option value="physics">Physics</option>
+            <option value="computer_science">Computer Science</option>
+            <option value="general">General</option>
+        </select>
+        <textarea id="doubt" placeholder="Enter your doubt or question">Explain the Pythagorean theorem with an example.</textarea>
+        <button onclick="testDoubtResolution()">Test Doubt Resolution</button>
+    </div>
+
+    <!-- Quick Answer Test -->
+    <div class="test-section">
+        <h2>Quick Answer Test</h2>
+        <input type="text" id="quick-question" placeholder="Simple question" value="What is 2+2?">
+        <button onclick="testQuickAnswer()">Test Quick Answer</button>
+    </div>
+
+    <!-- Study Tips Test -->
+    <div class="test-section">
+        <h2>Study Tips Test</h2>
+        <input type="text" id="study-subject" placeholder="Subject" value="mathematics">
+        <input type="text" id="study-topic" placeholder="Topic" value="algebra">
+        <button onclick="testStudyTips()">Test Study Tips</button>
+    </div>
+
+    <div id="result" class="result" style="display: none;"></div>
+
+    <script>
+        async function testDoubtResolution() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Resolving doubt...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/chatbot/resolve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: document.getElementById('doubt').value,
+                        subject: document.getElementById('subject').value,
+                        context: 'Test context'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Doubt resolved!<br>
+                        <strong>Response:</strong> ${data.response.message.substring(0, 200)}...<br>
+                        <strong>Subject:</strong> ${data.response.subject}<br>
+                        <strong>Analysis:</strong> ${JSON.stringify(data.response.analysis)}
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+
+        async function testQuickAnswer() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Getting quick answer...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/chatbot/quick-answer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: document.getElementById('quick-question').value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Quick answer received!<br>
+                        <strong>Response:</strong> ${data.response.message}<br>
+                        <strong>Type:</strong> ${data.response.type}
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+
+        async function testStudyTips() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Generating study tips...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/chatbot/study-tips', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        subject: document.getElementById('study-subject').value,
+                        topic: document.getElementById('study-topic').value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Study tips generated!<br>
+                        <strong>Subject:</strong> ${data.tips.subject}<br>
+                        <strong>Topic:</strong> ${data.tips.topic}<br>
+                        <strong>Tips:</strong> ${data.tips.tips.substring(0, 200)}...
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

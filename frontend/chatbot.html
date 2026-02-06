@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUMATE - AI Study Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #CBC3E3 0%, #D8BFD8 50%, #E0B0FF 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Back to Dashboard Button */
+        .back-to-dashboard {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-dashboard:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* Chat Container */
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            height: calc(100vh - 200px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .assistant-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .assistant-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .assistant-info p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .message.assistant .message-content {
+            background: white;
+            color: #333;
+        }
+
+        .message.user .message-content::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            right: -8px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid #764ba2;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        .message.assistant .message-content::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -8px;
+            width: 0;
+            height: 0;
+            border-right: 8px solid white;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        .message-text {
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .message-code {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .message.user .message-code {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .message-list {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .message-list li {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        /* Chat Input */
+        .chat-input-container {
+            background: white;
+            padding: 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            flex: 1;
+        }
+
+        .input-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .subject-select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        .subject-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .quick-btn {
+            padding: 6px 12px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            min-height: 50px;
+            max-height: 120px;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Welcome Message */
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .welcome-message h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .welcome-message p {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .suggestion-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .suggestion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .suggestion-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .suggestion-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .suggestion-desc {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Scrollbar */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-container {
+                height: calc(100vh - 150px);
+                border-radius: 0;
+                margin: -20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .input-controls {
+                flex-wrap: wrap;
+            }
+
+            .suggestions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="js/api-config.js"></script>
+</head>
+<body>
+    <!-- Back to Dashboard Button -->
+    <a href="dashboard.html" class="back-to-dashboard">
+        ← Back to Dashboard
+    </a>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Study Assistant</h1>
+            <p>Your intelligent doubt resolver and learning companion</p>
+        </div>
+
+        <div class="chat-container">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="assistant-avatar">🤖</div>
+                <div class="assistant-info">
+                    <h3>EduMate AI</h3>
+                    <p>Online • Ready to help</p>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message" id="welcomeMessage">
+                    <h2>👋 Hello! I'm your AI Study Assistant</h2>
+                    <p>Ask me anything about your studies! I can help with:</p>
+
+                    <div class="suggestions">
+                        <div class="suggestion-card" onclick="sendSuggestion('Explain the Pythagorean theorem')">
+                            <span class="suggestion-icon">📐</span>
+                            <div class="suggestion-title">Math Problems</div>
+                            <div class="suggestion-desc">Solve equations, explain theorems, and help with calculations</div>
+                        </div>
+
+                        <div class="suggestion-card" onclick="sendSuggestion('How does photosynthesis work?')">
+                            <span class="suggestion-icon">🌱</span>
+                            <div class="suggestion-title">Science Concepts</div>
+                            <div class="suggestion-desc">Biology, Chemistry, Physics explanations and experiments</div>
+                        </div>
+
+                        <div class="suggestion-card" onclick="sendSuggestion('Write a function to reverse a string in JavaScript')">
+                            <span class="suggestion-icon">💻</span>
+                            <div class="suggestion-title">Programming Help</div>
+                            <div class="suggestion-desc">Code explanations, debugging, and best practices</div>
+                        </div>
+
+                        <div class="suggestion-card" onclick="sendSuggestion('What are the main causes of World War II?')">
+                            <span class="suggestion-icon">📚</span>
+                            <div class="suggestion-title">Study Questions</div>
+                            <div class="suggestion-desc">History, literature, and general knowledge questions</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+                <p>EduMate AI is thinking...</p>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-container">
+                <div class="input-group">
+                    <div class="input-controls">
+                        <select class="subject-select" id="subjectSelect">
+                            <option value="general">General</option>
+                            <option value="mathematics">Mathematics</option>
+                            <option value="physics">Physics</option>
+                            <option value="chemistry">Chemistry</option>
+                            <option value="biology">Biology</option>
+                            <option value="computer_science">Computer Science</option>
+                            <option value="english">English</option>
+                            <option value="history">History</option>
+                            <option value="geography">Geography</option>
+                            <option value="economics">Economics</option>
+                        </select>
+
+                        <div class="quick-actions">
+                            <button class="quick-btn" onclick="insertQuickQuestion('study-tips')">📖 Study Tips</button>
+                            <button class="quick-btn" onclick="insertQuickQuestion('explain')">❓ Explain Concept</button>
+                            <button class="quick-btn" onclick="insertQuickQuestion('solve')">🔢 Solve Problem</button>
+                        </div>
+                    </div>
+
+                    <div class="input-area">
+                        <textarea
+                            class="message-input"
+                            id="messageInput"
+                            placeholder="Ask me anything about your studies... (You can paste code, math problems, or questions)"
+                            rows="1"
+                        ></textarea>
+                        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                            <span id="sendIcon">📤</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let conversationHistory = [];
+        let isTyping = false;
+
+        // DOM elements
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const subjectSelect = document.getElementById('subjectSelect');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            adjustTextareaHeight();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Send message on Enter (Shift+Enter for new line)
+            messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Auto-resize textarea
+            messageInput.addEventListener('input', adjustTextareaHeight);
+
+            // Send button
+            sendBtn.addEventListener('click', sendMessage);
+
+            // Input validation
+            messageInput.addEventListener('input', () => {
+                const hasContent = messageInput.value.trim().length > 0;
+                sendBtn.disabled = !hasContent;
+                sendBtn.style.opacity = hasContent ? '1' : '0.6';
+            });
+        }
+
+        // Adjust textarea height
+        function adjustTextareaHeight() {
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+        }
+
+        // Send message
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            const subject = subjectSelect.value;
+
+            if (!message) return;
+
+            // Add user message to chat
+            addMessage('user', message);
+
+            // Clear input
+            messageInput.value = '';
+            adjustTextareaHeight();
+            sendBtn.disabled = true;
+
+            // Add to conversation history
+            conversationHistory.push({
+                role: 'user',
+                content: message,
+                timestamp: new Date().toISOString()
+            });
+
+            // Hide welcome message
+            if (welcomeMessage.style.display !== 'none') {
+                welcomeMessage.style.display = 'none';
+            }
+
+            // Show typing indicator
+            showTyping();
+
+            try {
+                // Send to AI
+                const apiUrl = window.API_CONFIG ? window.API_CONFIG.apiUrl('chatbot/resolve') : `${window.location.origin}/api/chatbot/resolve`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        subject: subject,
+                        conversationHistory: conversationHistory.slice(-5) // Last 5 messages for context
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Add AI response to chat
+                    addMessage('assistant', result.response.message, result.response.analysis);
+
+                    // Add to conversation history
+                    conversationHistory.push({
+                        role: 'assistant',
+                        content: result.response.message,
+                        timestamp: result.response.timestamp
+                    });
+
+                    // Limit conversation history
+                    if (conversationHistory.length > 20) {
+                        conversationHistory = conversationHistory.slice(-20);
+                    }
+                } else {
+                    addMessage('assistant', `❌ Error: ${result.message}`, { difficulty: 'easy' });
+                }
+            } catch (error) {
+                console.error('Chat error:', error);
+                addMessage('assistant', '❌ Sorry, I encountered an error. Please try again.', { difficulty: 'easy' });
+            } finally {
+                hideTyping();
+                scrollToBottom();
+            }
+        }
+
+        // Add message to chat
+        function addMessage(type, content, analysis = {}) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            const avatar = type === 'user' ? '👤' : '🤖';
+            const timestamp = new Date().toLocaleTimeString();
+
+            // Format content with special handling
+            const formattedContent = formatMessageContent(content, analysis);
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-text">${formattedContent}</div>
+                    <div class="message-time">${timestamp}</div>
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Format message content with special handling for code, lists, etc.
+        function formatMessageContent(content, analysis) {
+            let formatted = content;
+
+            // Handle code blocks
+            if (analysis.hasCode || content.includes('```')) {
+                formatted = formatted.replace(/```(\w+)?\n?([\s\S]*?)```/g, (match, lang, code) => {
+                    return `<div class="message-code">${code.trim()}</div>`;
+                });
+            }
+
+            // Handle lists
+            if (analysis.hasLists) {
+                // Convert markdown-style lists to HTML
+                formatted = formatted.replace(/^• (.*$)/gm, '<li>$1</li>');
+                formatted = formatted.replace(/^\d+\. (.*$)/gm, '<li>$1</li>');
+                formatted = formatted.replace(/^- (.*$)/gm, '<li>$1</li>');
+
+                // Wrap consecutive list items
+                formatted = formatted.replace(/(<li>.*<\/li>\s*)+/g, '<ul class="message-list">$&</ul>');
+            }
+
+            return formatted;
+        }
+
+        // Send suggestion
+        function sendSuggestion(text) {
+            messageInput.value = text;
+            messageInput.focus();
+            adjustTextareaHeight();
+            sendBtn.disabled = false;
+            sendBtn.style.opacity = '1';
+        }
+
+        // Quick question buttons
+        function insertQuickQuestion(type) {
+            const subject = subjectSelect.value;
+            let question = '';
+
+            switch (type) {
+                case 'study-tips':
+                    question = `Give me study tips for ${subject === 'general' ? 'effective learning' : subject}`;
+                    break;
+                case 'explain':
+                    question = `Can you explain the concept of [topic] in ${subject}?`;
+                    break;
+                case 'solve':
+                    question = `Help me solve this ${subject} problem: [paste your problem here]`;
+                    break;
+            }
+
+            messageInput.value = question;
+            messageInput.focus();
+            adjustTextareaHeight();
+            sendBtn.disabled = false;
+            sendBtn.style.opacity = '1';
+        }
+
+        // Typing indicator functions
+        function showTyping() {
+            typingIndicator.style.display = 'block';
+            isTyping = true;
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+            isTyping = false;
+        }
+
+        // Scroll to bottom
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        }
+
+        // Handle paste events for code/math
+        messageInput.addEventListener('paste', (e) => {
+            // Allow normal paste behavior but could add special handling here
+            setTimeout(adjustTextareaHeight, 0);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + Enter to send
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-focus input
+        window.addEventListener('load', () => {
+            messageInput.focus();
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', adjustTextareaHeight);
+    </script>
+</body>
+</html>

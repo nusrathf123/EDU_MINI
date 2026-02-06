@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduMini - AI Document Summarizer</title>
+
+  <!-- pdf.js CDN for PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  <script src="js/api-config.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #CBC3E3 0%, #D8BFD8 50%, #E0B0FF 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    /* Back to Dashboard Button */
+    .back-to-dashboard {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #667eea;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .back-to-dashboard:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      font-weight: 300;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 1.1em;
+    }
+
+    .content {
+      padding: 30px;
+    }
+
+    .input-section {
+      margin-bottom: 30px;
+    }
+
+    .input-tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #eee;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+      border-bottom-color: #4facfe;
+      color: #4facfe;
+    }
+
+    .input-group {
+      display: none;
+    }
+
+    .input-group.active {
+      display: block;
+    }
+
+    .file-input-container {
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      padding: 40px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .file-input-container:hover {
+      border-color: #4facfe;
+      background: #f8f9ff;
+    }
+
+    .file-input-container.dragover {
+      border-color: #4facfe;
+      background: #f0f4ff;
+    }
+
+    #pdfFile {
+      display: none;
+    }
+
+    .file-info {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    #inputText {
+      width: 100%;
+      min-height: 150px;
+      padding: 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 16px;
+      resize: vertical;
+      transition: border-color 0.3s ease;
+    }
+
+    #inputText:focus {
+      outline: none;
+      border-color: #4facfe;
+    }
+
+    .options-section {
+      margin-bottom: 30px;
+    }
+
+    .option-group {
+      margin-bottom: 15px;
+    }
+
+    .option-group label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .radio-option input[type="radio"] {
+      margin-right: 8px;
+      accent-color: #4facfe;
+    }
+
+    .summarize-btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .summarize-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+    }
+
+    .summarize-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .status.loading {
+      color: #4facfe;
+    }
+
+    .status.error {
+      color: #e74c3c;
+    }
+
+    .status.success {
+      color: #27ae60;
+    }
+
+    .output-section {
+      border-top: 1px solid #eee;
+      padding-top: 30px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .output-title {
+      font-size: 1.5em;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .copy-btn {
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .copy-btn:hover {
+      background: #e9ecef;
+    }
+
+    #output {
+      border: 2px solid #eee;
+      border-radius: 8px;
+      padding: 20px;
+      min-height: 200px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 16px;
+      background: #fafafa;
+      overflow-y: auto;
+      max-height: 400px;
+    }
+
+    .stats {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #666;
+      text-align: right;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #eee;
+      color: #666;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 10px;
+      }
+
+      .header {
+        padding: 20px;
+      }
+
+      .header h1 {
+        font-size: 2em;
+      }
+
+      .content {
+        padding: 20px;
+      }
+
+      .radio-group {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Back to Dashboard Button -->
+  <a href="dashboard.html" class="back-to-dashboard">
+    ← Back to Dashboard
+  </a>
+  <div class="container">
+    <div class="header">
+      <h1>📄 AI Document Summarizer</h1>
+      <p>Summarize PDFs and text with advanced AI technology</p>
+    </div>
+
+    <div class="content">
+      <div class="input-section">
+        <div class="input-tabs">
+          <button class="tab-btn active" onclick="switchTab('pdf')">PDF Upload</button>
+          <button class="tab-btn" onclick="switchTab('text')">Text Input</button>
+        </div>
+
+        <div id="pdfTab" class="input-group active">
+          <div class="file-input-container" onclick="document.getElementById('pdfFile').click()" id="dropZone">
+            <div>
+              📎 Drop your PDF here or click to browse<br>
+              <small>Maximum file size: 10MB</small>
+            </div>
+            <div class="file-info" id="fileInfo">No file selected</div>
+          </div>
+          <input type="file" id="pdfFile" accept="application/pdf">
+        </div>
+
+        <div id="textTab" class="input-group">
+          <textarea
+            id="inputText"
+            placeholder="Paste your text here to summarize..."
+            maxlength="50000"
+          ></textarea>
+          <div style="text-align: right; font-size: 12px; color: #666; margin-top: 5px;">
+            <span id="charCount">0</span>/50,000 characters
+          </div>
+        </div>
+      </div>
+
+      <div class="options-section">
+        <div class="option-group">
+          <label>Summary Style:</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="summaryMode" value="concise" checked>
+              Concise
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="summaryMode" value="detailed">
+              Detailed
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="summaryMode" value="keypoints">
+              Key Points
+            </label>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <label>Output Mode:</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="outputMode" value="streaming" checked>
+              Streaming (Real-time)
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="outputMode" value="sync">
+              Standard (Faster)
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <button class="summarize-btn" onclick="summarize()" id="summarizeBtn">
+        🚀 Generate Summary
+      </button>
+
+      <div class="status" id="status"></div>
+
+      <div class="output-section">
+        <div class="output-header">
+          <h3 class="output-title">📝 Summary Output</h3>
+          <button class="copy-btn" onclick="copyToClipboard()" id="copyBtn" style="display: none;">
+            📋 Copy
+          </button>
+        </div>
+        <div id="output"></div>
+        <div class="stats" id="stats"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Powered by OpenRouter API • Built with modern web technologies
+    </div>
+  </div>
+
+  <script>
+    let currentTab = 'pdf';
+    let isProcessing = false;
+
+    // Tab switching
+    function switchTab(tab) {
+      currentTab = tab;
+
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Update input groups
+      document.querySelectorAll('.input-group').forEach(group => group.classList.remove('active'));
+      document.getElementById(tab + 'Tab').classList.add('active');
+
+      // Clear output
+      clearOutput();
+    }
+
+    // File drag and drop
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('pdfFile');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropZone.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+      dropZone.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+      dropZone.classList.remove('dragover');
+    }
+
+    dropZone.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+
+      if (files.length > 0 && files[0].type === 'application/pdf') {
+        fileInput.files = files;
+        updateFileInfo();
+      } else {
+        showStatus('Please drop a valid PDF file.', 'error');
+      }
+    }
+
+    fileInput.addEventListener('change', updateFileInfo);
+
+    function updateFileInfo() {
+      const file = fileInput.files[0];
+      const fileInfo = document.getElementById('fileInfo');
+
+      if (file) {
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        fileInfo.textContent = `${file.name} (${sizeMB} MB)`;
+      } else {
+        fileInfo.textContent = 'No file selected';
+      }
+    }
+
+    // Text area character count
+    document.getElementById('inputText').addEventListener('input', function() {
+      const count = this.value.length;
+      document.getElementById('charCount').textContent = count;
+    });
+
+    // Status display
+    function showStatus(message, type = 'info') {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = `status ${type}`;
+    }
+
+    // Clear output
+    function clearOutput() {
+      document.getElementById('output').textContent = '';
+      document.getElementById('copyBtn').style.display = 'none';
+      document.getElementById('stats').textContent = '';
+      showStatus('');
+    }
+
+    // Copy to clipboard
+    async function copyToClipboard() {
+      const output = document.getElementById('output').textContent;
+      try {
+        await navigator.clipboard.writeText(output);
+        showStatus('Copied to clipboard!', 'success');
+        setTimeout(() => showStatus(''), 2000);
+      } catch (err) {
+        showStatus('Failed to copy to clipboard', 'error');
+      }
+    }
+
+    // PDF text extraction
+    async function extractPDFText(file) {
+      try {
+        const pdfData = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: pdfData }).promise;
+
+        let text = "";
+        const totalPages = pdf.numPages;
+
+        for (let i = 1; i <= totalPages; i++) {
+          showStatus(`Extracting text from page ${i}/${totalPages}...`, 'loading');
+
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(item => item.str).join(" ");
+          text += pageText + "\n\n";
+        }
+
+        return text;
+      } catch (error) {
+        throw new Error('Failed to extract text from PDF. The file may be corrupted or password-protected.');
+      }
+    }
+
+    // Main summarize function
+    async function summarize() {
+      if (isProcessing) return;
+
+      const outputDiv = document.getElementById('output');
+      const summarizeBtn = document.getElementById('summarizeBtn');
+      const copyBtn = document.getElementById('copyBtn');
+
+      clearOutput();
+
+      // Get input
+      let inputText = '';
+      let isPDF = false;
+
+      if (currentTab === 'pdf') {
+        const file = fileInput.files[0];
+        if (!file) {
+          showStatus('Please select a PDF file first.', 'error');
+          return;
+        }
+
+        isProcessing = true;
+        summarizeBtn.disabled = true;
+        showStatus('Extracting text from PDF...', 'loading');
+
+        try {
+          inputText = await extractPDFText(file);
+          isPDF = true;
+        } catch (error) {
+          showStatus(error.message, 'error');
+          isProcessing = false;
+          summarizeBtn.disabled = false;
+          return;
+        }
+      } else {
+        inputText = document.getElementById('inputText').value.trim();
+        if (!inputText) {
+          showStatus('Please enter some text to summarize.', 'error');
+          return;
+        }
+        isPDF = false;
+      }
+
+      // Validate text length
+      if (inputText.length < 10) {
+        showStatus('Please provide at least 10 characters of text.', 'error');
+        isProcessing = false;
+        summarizeBtn.disabled = false;
+        return;
+      }
+
+      // Get options
+      const mode = document.querySelector('input[name="summaryMode"]:checked').value;
+      const outputMode = document.querySelector('input[name="outputMode"]:checked').value;
+
+      isProcessing = true;
+      summarizeBtn.disabled = true;
+
+      try {
+        if (isPDF) {
+          // Handle PDF summarization (always sync for now)
+          showStatus('Generating PDF summary...', 'loading');
+
+          const formData = new FormData();
+          formData.append('pdf', fileInput.files[0]);
+          formData.append('mode', mode);
+
+          const apiUrl = window.API_CONFIG ? window.API_CONFIG.apiUrl('summarize-pdf') : `${window.location.origin}/api/summarize-pdf`;
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            body: formData
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Failed to summarize PDF');
+          }
+
+          outputDiv.textContent = result.summary;
+          copyBtn.style.display = 'block';
+
+          const stats = `Mode: ${mode} • Characters processed: ${result.originalTextLength}`;
+          document.getElementById('stats').textContent = stats;
+
+          showStatus('PDF summary generated successfully!', 'success');
+
+        } else {
+          // Handle text summarization
+          if (outputMode === 'streaming') {
+            await summarizeTextStreaming(inputText, mode);
+          } else {
+            await summarizeTextSync(inputText, mode);
+          }
+        }
+
+      } catch (error) {
+        console.error('Summarization error:', error);
+        showStatus(error.message || 'Failed to generate summary. Please try again.', 'error');
+      } finally {
+        isProcessing = false;
+        summarizeBtn.disabled = false;
+      }
+    }
+
+    // Streaming text summarization
+    async function summarizeTextStreaming(text, mode) {
+      const outputDiv = document.getElementById('output');
+      const copyBtn = document.getElementById('copyBtn');
+
+      showStatus('Generating streaming summary...', 'loading');
+
+      try {
+        const apiUrl = window.API_CONFIG ? window.API_CONFIG.apiUrl('summarize') : `${window.location.origin}/api/summarize`;
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, mode })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || `HTTP ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let fullSummary = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value);
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const data = line.slice(6); // Remove 'data: '
+
+              if (data === '[END]') {
+                copyBtn.style.display = 'block';
+                showStatus('Summary completed!', 'success');
+                break;
+              }
+
+              try {
+                const parsed = JSON.parse(data);
+                if (parsed.content) {
+                  fullSummary += parsed.content;
+                  outputDiv.textContent = fullSummary;
+                  // Auto-scroll to bottom
+                  outputDiv.scrollTop = outputDiv.scrollHeight;
+                } else if (parsed.error) {
+                  throw new Error(parsed.error);
+                }
+              } catch (parseError) {
+                // Skip invalid JSON
+              }
+            }
+          }
+        }
+
+        const stats = `Mode: ${mode} • Characters processed: ${text.length}`;
+        document.getElementById('stats').textContent = stats;
+
+      } catch (error) {
+        throw new Error(`Streaming failed: ${error.message}`);
+      }
+    }
+
+    // Synchronous text summarization
+    async function summarizeTextSync(text, mode) {
+      const outputDiv = document.getElementById('output');
+      const copyBtn = document.getElementById('copyBtn');
+
+      showStatus('Generating summary...', 'loading');
+
+      try {
+        const apiUrl = window.API_CONFIG ? window.API_CONFIG.apiUrl('summarize/sync') : `${window.location.origin}/api/summarize/sync`;
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, mode })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || result.message || 'Failed to generate summary');
+        }
+
+        outputDiv.textContent = result.summary;
+        copyBtn.style.display = 'block';
+
+        const stats = `Mode: ${mode} • Characters processed: ${text.length}`;
+        document.getElementById('stats').textContent = stats;
+
+        showStatus('Summary generated successfully!', 'success');
+
+      } catch (error) {
+        throw new Error(`Summary generation failed: ${error.message}`);
+      }
+    }
+
+    // Initialize
+    updateFileInfo();
+  </script>
+</body>
+</html>

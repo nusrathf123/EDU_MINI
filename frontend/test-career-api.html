@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Career Guidance API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 30px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 8px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; padding: 10px; }
+        input, select { width: 100%; padding: 8px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Career Guidance API Test</h1>
+
+    <!-- Career Guidance Test -->
+    <div class="test-section">
+        <h2>Career Guidance Test</h2>
+        <select id="career-field">
+            <option value="software-development">Software Development</option>
+            <option value="data-science">Data Science</option>
+            <option value="web-development">Web Development</option>
+        </select>
+        <input type="text" id="interests" placeholder="Your interests (e.g., problem-solving, creativity)" value="problem-solving, coding, helping others">
+        <input type="text" id="current-skills" placeholder="Current skills (comma-separated)" value="JavaScript, HTML, CSS">
+        <button onclick="testCareerGuidance()">Test Career Guidance</button>
+    </div>
+
+    <!-- Resume Analysis Test -->
+    <div class="test-section">
+        <h2>Resume Analysis Test</h2>
+        <input type="file" id="resume-file" accept=".pdf">
+        <input type="text" id="target-job" placeholder="Target job" value="Software Engineer">
+        <select id="resume-career-field">
+            <option value="software-development">Software Development</option>
+            <option value="data-science">Data Science</option>
+        </select>
+        <button onclick="testResumeAnalysis()">Test Resume Analysis</button>
+    </div>
+
+    <!-- Interview Prep Test -->
+    <div class="test-section">
+        <h2>Interview Preparation Test</h2>
+        <input type="text" id="interview-job" placeholder="Job title" value="Frontend Developer">
+        <select id="interview-field">
+            <option value="web-development">Web Development</option>
+            <option value="software-development">Software Development</option>
+        </select>
+        <input type="text" id="key-skills" placeholder="Key skills" value="JavaScript, React, CSS">
+        <button onclick="testInterviewPrep()">Test Interview Prep</button>
+    </div>
+
+    <!-- Skills Assessment Test -->
+    <div class="test-section">
+        <h2>Skills Assessment Test</h2>
+        <input type="text" id="assessment-skills" placeholder="Current skills (comma-separated)" value="JavaScript, HTML, CSS, Git">
+        <input type="text" id="target-role" placeholder="Target role" value="Full Stack Developer">
+        <select id="assessment-field">
+            <option value="web-development">Web Development</option>
+            <option value="software-development">Software Development</option>
+        </select>
+        <button onclick="testSkillsAssessment()">Test Skills Assessment</button>
+    </div>
+
+    <div id="result" class="result" style="display: none;"></div>
+
+    <script>
+        async function testCareerGuidance() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Testing career guidance...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/career/guidance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        careerField: document.getElementById('career-field').value,
+                        interests: document.getElementById('interests').value,
+                        currentSkills: document.getElementById('current-skills').value.split(',').map(s => s.trim()),
+                        experience: 'intermediate',
+                        goals: 'career growth'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Career guidance generated!<br>
+                        <strong>Field:</strong> ${data.guidance.careerField}<br>
+                        <strong>Overview:</strong> ${data.guidance.careerOverview.substring(0, 100)}...<br>
+                        <strong>Skills:</strong> ${data.guidance.requiredSkills.join(', ')}
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+
+        async function testResumeAnalysis() {
+            const file = document.getElementById('resume-file').files[0];
+            if (!file) {
+                alert('Please select a PDF file');
+                return;
+            }
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Analyzing resume...';
+
+            try {
+                const formData = new FormData();
+                formData.append('resume', file);
+                formData.append('targetJob', document.getElementById('target-job').value);
+                formData.append('careerField', document.getElementById('resume-career-field').value);
+
+                const response = await fetch('http://127.0.0.1:5000/api/career/resume-analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Resume analyzed!<br>
+                        <strong>Score:</strong> ${data.analysis.overallScore}/10<br>
+                        <strong>Strengths:</strong> ${data.analysis.strengths.join(', ')}<br>
+                        <strong>Keywords:</strong> ${data.analysis.keywords.join(', ')}
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+
+        async function testInterviewPrep() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Generating interview prep...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/career/interview-prep', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jobTitle: document.getElementById('interview-job').value,
+                        careerField: document.getElementById('interview-field').value,
+                        experience: 'intermediate',
+                        skills: document.getElementById('key-skills').value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Interview prep generated!<br>
+                        <strong>Job:</strong> ${data.interviewPrep.jobTitle}<br>
+                        <strong>Technical Questions:</strong> ${data.interviewPrep.technicalQuestions.length}<br>
+                        <strong>Behavioral Questions:</strong> ${data.interviewPrep.behavioralQuestions.length}
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+
+        async function testSkillsAssessment() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Assessing skills...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/career/skills-assessment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        currentSkills: document.getElementById('assessment-skills').value.split(',').map(s => s.trim()),
+                        targetJob: document.getElementById('target-role').value,
+                        careerField: document.getElementById('assessment-field').value,
+                        experience: 'intermediate'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Skills assessed!<br>
+                        <strong>Target Job:</strong> ${data.assessment.targetJob}<br>
+                        <strong>Skills Gap:</strong> ${data.assessment.skillsGap.length} gaps identified<br>
+                        <strong>Timeline:</strong> ${data.assessment.timeline}
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

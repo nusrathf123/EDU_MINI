@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Voice API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 30px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 8px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        input, select { width: 100%; padding: 8px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>🎙️ Voice API Test</h1>
+
+    <!-- Formats Test -->
+    <div class="test-section">
+        <h2>Get Supported Formats</h2>
+        <button onclick="testFormats()">Get Supported Formats</button>
+    </div>
+
+    <!-- Voice Conversion Test -->
+    <div class="test-section">
+        <h2>Voice to Notes Test</h2>
+
+        <!-- Input Type Selection -->
+        <div style="margin-bottom: 15px;">
+            <label><input type="radio" name="inputType" value="file" checked> File Upload</label>
+            <label style="margin-left: 20px;"><input type="radio" name="inputType" value="url"> URL Input</label>
+        </div>
+
+        <!-- File Input -->
+        <div id="fileInputSection">
+            <input type="file" id="testAudioFile" accept="audio/*">
+        </div>
+
+        <!-- URL Input -->
+        <div id="urlInputSection" style="display: none;">
+            <input type="url" id="testAudioUrl" placeholder="https://example.com/audio.mp3" style="width: 100%; padding: 8px;">
+            <div style="margin-top: 5px; font-size: 0.9rem; color: #666;">
+                Examples: YouTube, SoundCloud, or direct audio file URLs
+            </div>
+        </div>
+
+        <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin: 10px 0;">
+            <strong>Note:</strong> Subject will be auto-detected from audio content
+        </div>
+        <select id="testLanguage">
+            <option value="english">English</option>
+            <option value="spanish">Spanish</option>
+        </select>
+        <button onclick="testVoiceConversion()">Test Voice Conversion</button>
+    </div>
+
+    <div id="result" class="result" style="display: none;"></div>
+
+    <script>
+        async function testFormats() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Loading formats...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/voice/formats');
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Formats loaded!<br>
+                        <strong>Limits:</strong> ${JSON.stringify(data.limits)}<br>
+                        <strong>Formats:</strong> ${data.formats.map(f => f.description).join(', ')}
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+
+        // Handle input type switching
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputTypeRadios = document.querySelectorAll('input[name="inputType"]');
+            inputTypeRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const isFile = e.target.value === 'file';
+                    document.getElementById('fileInputSection').style.display = isFile ? 'block' : 'none';
+                    document.getElementById('urlInputSection').style.display = isFile ? 'none' : 'block';
+                });
+            });
+        });
+
+        async function testVoiceConversion() {
+            const inputType = document.querySelector('input[name="inputType"]:checked').value;
+            let formData = new FormData();
+
+            if (inputType === 'file') {
+                const fileInput = document.getElementById('testAudioFile');
+                const file = fileInput.files[0];
+
+                if (!file) {
+                    alert('Please select an audio file');
+                    return;
+                }
+
+                formData.append('audio', file);
+            } else {
+                const urlInput = document.getElementById('testAudioUrl');
+                const url = urlInput.value.trim();
+
+                if (!url) {
+                    alert('Please enter an audio URL');
+                    return;
+                }
+
+                formData.append('audioUrl', url);
+            }
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Converting voice to notes...';
+
+            try {
+                formData.append('subject', document.getElementById('testSubject').value);
+                formData.append('language', document.getElementById('testLanguage').value);
+
+                const response = await fetch('http://127.0.0.1:5000/api/voice/convert', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>SUCCESS:</strong> Voice converted!<br>
+                        <strong>Source:</strong> ${data.result.audioSource.name} (${data.result.audioSource.type})<br>
+                        <strong>Detected Subject:</strong> ${data.result.metadata.autoDetectedSubject}<br>
+                        <strong>Words:</strong> ${data.result.metadata.wordCount}<br>
+                        <strong>Summary:</strong> ${data.result.summary.substring(0, 100)}...<br>
+                        <strong>Concepts:</strong> ${data.result.concepts.substring(0, 100)}...
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `ERROR: ${data.message}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Network Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

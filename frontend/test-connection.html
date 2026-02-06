@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .warning { background-color: #fff3cd; border-color: #ffeaa7; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 4px; overflow-x: auto; max-height: 200px; }
+    </style>
+</head>
+<body>
+    <h1>🔗 Connection Test</h1>
+    <p>This page tests the connection between frontend and backend.</p>
+
+    <div class="test warning">
+        <h3>📍 Current Location</h3>
+        <div id="location-info">Checking...</div>
+    </div>
+
+    <div class="test">
+        <h3>🌐 Health Check</h3>
+        <button onclick="testHealth()">Test Backend Health</button>
+        <div id="health-result">Click to test</div>
+    </div>
+
+    <div class="test">
+        <h3>🔐 Login API Test</h3>
+        <button onclick="testLoginAPI()">Test Login API</button>
+        <div id="login-result">Click to test</div>
+    </div>
+
+    <div class="test">
+        <h3>📊 Full Test</h3>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <div id="full-result">Click to run comprehensive test</div>
+    </div>
+
+    <script>
+        let testResults = {};
+
+        // Check current location
+        function checkLocation() {
+            const locationDiv = document.getElementById('location-info');
+            const protocol = window.location.protocol;
+            const host = window.location.host;
+            const pathname = window.location.pathname;
+
+            let status = 'success';
+            let message = '';
+
+            if (protocol === 'file:') {
+                status = 'error';
+                message = `
+                    <strong>❌ PROBLEM:</strong> File protocol detected<br>
+                    <strong>Current:</strong> ${window.location.href}<br>
+                    <strong>Solution:</strong> Use <code>http://127.0.0.1:5000/test-connection.html</code><br>
+                    <strong>Issue:</strong> Browser blocks cross-origin requests from file://
+                `;
+            } else if (protocol === 'http:' || protocol === 'https:') {
+                message = `
+                    <strong>✅ GOOD:</strong> HTTP protocol detected<br>
+                    <strong>Host:</strong> ${host}<br>
+                    <strong>Path:</strong> ${pathname}<br>
+                    <strong>Full URL:</strong> ${window.location.href}
+                `;
+            } else {
+                status = 'warning';
+                message = `
+                    <strong>⚠️ UNKNOWN:</strong> Unexpected protocol<br>
+                    <strong>Protocol:</strong> ${protocol}
+                `;
+            }
+
+            locationDiv.innerHTML = message;
+            locationDiv.parentElement.className = `test ${status}`;
+            testResults.location = status === 'success';
+        }
+
+        // Test backend health
+        async function testHealth() {
+            const resultDiv = document.getElementById('health-result');
+            resultDiv.innerHTML = 'Testing...';
+            resultDiv.parentElement.className = 'test';
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                const response = await fetch('http://127.0.0.1:5000/health', {
+                    method: 'GET',
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    const data = await response.text();
+                    resultDiv.innerHTML = `
+                        <strong>✅ SUCCESS:</strong> Backend is responding<br>
+                        <strong>Status:</strong> ${response.status}<br>
+                        <strong>Response:</strong> ${data}<br>
+                        <strong>CORS Headers:</strong> ${response.headers.get('Access-Control-Allow-Origin') || 'None'}
+                    `;
+                    resultDiv.parentElement.className = 'test success';
+                    testResults.health = true;
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <strong>❌ FAILED:</strong> Cannot reach backend<br>
+                    <strong>Error:</strong> ${error.message}<br>
+                    <strong>Possible causes:</strong><br>
+                    • Backend server not running on port 5000<br>
+                    • Network connectivity issues<br>
+                    • Wrong URL (should be http://127.0.0.1:5000/...)
+                `;
+                resultDiv.parentElement.className = 'test error';
+                testResults.health = false;
+            }
+        }
+
+        // Test login API
+        async function testLoginAPI() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.innerHTML = 'Testing login API...';
+            resultDiv.parentElement.className = 'test';
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                const response = await fetch('http://127.0.0.1:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'test'
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <strong>✅ SUCCESS:</strong> Login API working<br>
+                        <strong>Status:</strong> ${response.status}<br>
+                        <strong>Response:</strong> ${JSON.stringify(data)}<br>
+                        <strong>Note:</strong> "User not found" is expected for test credentials
+                    `;
+                    resultDiv.parentElement.className = 'test success';
+                    testResults.login = true;
+                } else {
+                    resultDiv.innerHTML = `
+                        <strong>⚠️ API Error:</strong> ${response.status}<br>
+                        <strong>Response:</strong> ${JSON.stringify(data)}<br>
+                        <strong>Check:</strong> Backend server and routes
+                    `;
+                    resultDiv.parentElement.className = 'test warning';
+                    testResults.login = false;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <strong>❌ FAILED:</strong> Login API unreachable<br>
+                    <strong>Error:</strong> ${error.message}<br>
+                    <strong>Check:</strong> Backend server running and CORS configured
+                `;
+                resultDiv.parentElement.className = 'test error';
+                testResults.login = false;
+            }
+        }
+
+        // Run all tests
+        async function runAllTests() {
+            const resultDiv = document.getElementById('full-result');
+            resultDiv.innerHTML = 'Running comprehensive tests...';
+            resultDiv.parentElement.className = 'test';
+
+            testResults = {};
+
+            checkLocation();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            await testHealth();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            await testLoginAPI();
+
+            // Generate summary
+            const results = testResults;
+            const passed = Object.values(results).filter(Boolean).length;
+            const total = Object.keys(results).length;
+
+            let summary = `<strong>Test Results: ${passed}/${total} passed</strong><br>`;
+
+            if (passed === total) {
+                summary += '<span style="color: green;">🎉 All tests passed! Everything is working correctly.</span>';
+                resultDiv.parentElement.className = 'test success';
+            } else {
+                summary += '<span style="color: red;">❌ Some tests failed. See details above.</span><br><br>';
+                summary += '<strong>Troubleshooting:</strong><br>';
+
+                if (!results.location) {
+                    summary += '• Use: <code>http://127.0.0.1:5000/test-connection.html</code><br>';
+                }
+                if (!results.health) {
+                    summary += '• Start backend: <code>cd backend && node server.js</code><br>';
+                }
+                if (!results.login) {
+                    summary += '• Check CORS and API routes<br>';
+                }
+
+                resultDiv.parentElement.className = 'test error';
+            }
+
+            resultDiv.innerHTML = summary;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', checkLocation);
+    </script>
+</body>
+</html>

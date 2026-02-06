@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EDUMATE – Study Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  body {
+    margin: 0;
+    font-family: Poppins, sans-serif;
+    background: linear-gradient(135deg, #CBC3E3 0%, #D8BFD8 50%, #E0B0FF 100%);
+    padding: 20px;
+  }
+
+  /* Back to Dashboard Button */
+  .back-to-dashboard {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #667eea;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+
+  .back-to-dashboard:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  }
+
+  h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 25px;
+    font-weight: 600;
+  }
+
+  .container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Calendar */
+  .calendar {
+    width: 320px;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+
+  .calendar h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #6a11cb;
+  }
+
+  .calendar table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+  }
+
+  .calendar th {
+    padding: 10px;
+    font-weight:600;
+    color:#444;
+  }
+
+  .calendar td {
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.2s;
+  }
+
+  .calendar td:hover {
+    background: #d0d4ff;
+  }
+
+  /* Today Highlight */
+  .today {
+    background: #6a11cb;
+    color: white !important;
+    font-weight: bold;
+    box-shadow: 0 0 10px #6a11cbaa;
+  }
+
+  /* Tasks */
+  .tasks {
+    width: 320px;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+
+  .tasks input, .tasks button {
+    width: 100%;
+    padding: 10px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+
+  .tasks input {
+    border: 1px solid #bbb;
+  }
+
+  .tasks button {
+    margin-top: 10px;
+    border: none;
+    background: #6a11cb;
+    color: white;
+    cursor: pointer;
+  }
+
+  .tasks button:hover {
+    background: #2575fc;
+  }
+
+  .clear-btn {
+    background: #ff4d4d !important;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li {
+    background: #f2f3ff;
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .task-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .task-main span {
+    max-width: 180px;
+    word-wrap: break-word;
+  }
+
+  .task-done span {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #6a11cb;
+  }
+
+  .task-meta button {
+    border-radius: 50%;
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  /* Notes Box */
+  .notes {
+    width: 320px;
+    background: linear-gradient(135deg, #dfe8ff, #f0e4ff);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+
+  .notes textarea {
+    width: 100%;
+    height: 230px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    padding: 12px;
+    font-size: 15px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+  }
+</style>
+
+</head>
+<body>
+  <!-- Back to Dashboard Button -->
+  <a href="dashboard.html" class="back-to-dashboard">
+    ← Back to Dashboard
+  </a>
+
+<h1>📅 Study Planner</h1>
+
+<div class="container">
+
+  <!-- Calendar -->
+  <div class="calendar">
+    <h2 id="month-year"></h2>
+    <table id="calendar-table"></table>
+  </div>
+
+  <!-- Tasks -->
+  <div class="tasks">
+    <h2 style="color:#6a11cb;">Daily Tasks</h2>
+
+    <input type="text" id="task-input" placeholder="Add a task…">
+
+    <label>⏰ Set Reminder Time</label>
+    <input type="time" id="task-time">
+
+    <button onclick="addTask()">Add Task</button>
+    <button class="clear-btn" onclick="clearAllTasks()">Clear All Tasks</button>
+
+    <div id="task-summary" style="margin-top:10px;font-size:13px;color:#555;"></div>
+
+    <ul id="task-list"></ul>
+  </div>
+
+  <!-- Notes -->
+  <div class="notes">
+    <h2 style="color:#6a11cb;">Notes</h2>
+    <textarea id="notes-area" placeholder="Write your study notes…"></textarea>
+  </div>
+
+</div>
+
+<script>
+// ------------------- PROTECT PAGE -------------------
+if (!localStorage.getItem("token")) {
+  alert("Please login!");
+  window.location.href = "auth.html";
+}
+
+// ------------------- CALENDAR -------------------
+const table = document.getElementById("calendar-table");
+const monthYear = document.getElementById("month-year");
+
+let date = new Date();
+let year = date.getFullYear();
+let month = date.getMonth();
+
+function renderCalendar() {
+  const firstDay = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+  const today = new Date().getDate();
+
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  monthYear.textContent = `${months[month]} ${year}`;
+
+  let html = "<tr>";
+  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  days.forEach(d => html += `<th>${d}</th>`);
+  html += "</tr><tr>";
+
+  for (let i = 0; i < firstDay; i++) html += "<td></td>";
+
+  for (let d = 1; d <= totalDays; d++) {
+    const isToday = (d === today) ? "today" : "";
+    html += `<td class="${isToday}">${d}</td>`;
+    if ((d + firstDay) % 7 === 0) html += "</tr><tr>";
+  }
+
+  html += "</tr>";
+  table.innerHTML = html;
+}
+
+renderCalendar();
+
+// ------------------- TASKS & REMINDERS (IMPROVED) -------------------
+let tasks = [];
+
+function saveTasks() {
+  localStorage.setItem("tasksV2", JSON.stringify(tasks));
+}
+
+function updateSummary() {
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const pending = total - done;
+
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const overdue = tasks.filter(t => t.time && !t.done && !t.reminded && (() => {
+    const [h, m] = t.time.split(":").map(Number);
+    return h * 60 + m < currentMinutes;
+  })()).length;
+
+  const summary = document.getElementById("task-summary");
+  summary.textContent = `Total: ${total} • Pending: ${pending} • Done: ${done} • Overdue: ${overdue}`;
+}
+
+function renderTasks() {
+  const list = document.getElementById("task-list");
+  list.innerHTML = "";
+
+  tasks.forEach(t => {
+    const li = document.createElement("li");
+    if (t.done) li.classList.add("task-done");
+
+    li.innerHTML = `
+      <div class="task-main">
+        <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTaskDone('${t.id}')">
+        <span>${t.text}</span>
+      </div>
+      <div class="task-meta">
+        ${t.time ? `<span>${t.time}</span>` : ""}
+        <button onclick="deleteTask('${t.id}')">❌</button>
+      </div>
+    `;
+
+    list.appendChild(li);
+  });
+
+  updateSummary();
+}
+
+function addTask() {
+  const taskText = document.getElementById("task-input").value;
+  const time = document.getElementById("task-time").value;
+
+  if (taskText.trim() === "") return;
+
+  const task = {
+    id: Date.now().toString(),
+    text: taskText.trim(),
+    time: time || null,
+    done: false,
+    reminded: false
+  };
+
+  tasks.push(task);
+  saveTasks();
+  renderTasks();
+
+  document.getElementById("task-input").value = "";
+  document.getElementById("task-time").value = "";
+}
+
+function clearAllTasks() {
+  if (!confirm("Clear all tasks?")) return;
+  tasks = [];
+  saveTasks();
+  renderTasks();
+}
+
+function toggleTaskDone(id) {
+  tasks = tasks.map(t => {
+    if (t.id === id) {
+      return { ...t, done: !t.done };
+    }
+    return t;
+  });
+  saveTasks();
+  renderTasks();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks();
+  renderTasks();
+}
+
+function loadTasks() {
+  const savedV2 = localStorage.getItem("tasksV2");
+  if (savedV2) {
+    tasks = JSON.parse(savedV2);
+  }
+  renderTasks();
+}
+loadTasks();
+
+function checkReminders() {
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  let changed = false;
+
+  tasks.forEach(t => {
+    if (!t.time || t.done || t.reminded) return;
+    const [h, m] = t.time.split(":").map(Number);
+    const taskMinutes = h * 60 + m;
+
+    if (taskMinutes <= currentMinutes && !t.reminded) {
+      alert("⏰ Reminder: " + t.text + (t.time ? ` (${t.time})` : ""));
+      t.reminded = true;
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    saveTasks();
+    renderTasks();
+  }
+}
+
+// Check reminders every 30 seconds and once on load
+checkReminders();
+setInterval(checkReminders, 30000);
+
+// ------------------- NOTES AUTO-SAVE -------------------
+const notes = document.getElementById("notes-area");
+notes.value = localStorage.getItem("plannerNotes") || "";
+
+notes.addEventListener("input", () => {
+  localStorage.setItem("plannerNotes", notes.value);
+});
+</script>
+
+</body>
+</html>

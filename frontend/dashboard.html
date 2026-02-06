@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EDUMATE Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    display: flex;
+    background: linear-gradient(135deg, #CBC3E3 0%, #F5F5F5 100%);
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background: linear-gradient(135deg, #CBC3E3 0%, #D8BFD8 100%);
+    height: 100vh;
+    color: #333;
+    padding: 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+  }
+
+  .sidebar h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 24px;
+  }
+
+  .menu a {
+    display: block;
+    padding: 12px 15px;
+    color: #333;
+    text-decoration: none;
+    margin: 8px 0;
+    border-radius: 8px;
+    transition: 0.3s;
+    background: rgba(255,255,255,0.7);
+    font-weight: 500;
+  }
+
+  .menu a:hover {
+    background: #E0B0FF;
+    color: #333;
+    transform: translateX(5px);
+  }
+
+  /* Main Content */
+  .main {
+    margin-left: 260px;
+    padding: 30px;
+    width: 100%;
+  }
+
+  h1 {
+    color: #333;
+  }
+
+  .logout-btn {
+    margin-top: 20px;
+    padding: 12px;
+    background: #D8BFD8;
+    color: #333;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-weight: 600;
+  }
+
+  .logout-btn:hover {
+    background: #E0B0FF;
+    transform: translateY(-2px);
+  }
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>EDUMATE</h2>
+
+  <div class="menu">
+    <a href="planner.html">📅 Study Planner</a>
+    <a href="summarizer.html">📘 Smart Notes Summarizer</a>
+    <a href="quiz.html">❓ Quiz Generator</a>
+    <a href="career.html">🎯 Career Guidance</a>
+    <a href="chatbot.html">🤖 AI Study Assistant</a>
+    <a href="voice.html">🎙 Voice to Notes</a>
+    <a href="resource.html">🔎 VTU Resource Finder</a>
+    <a href="question-papers.html">📄 Question Papers</a>
+    <a href="study-materials.html">📚 Study Materials</a>
+    <a href="page-status.html">🔗 Page Status Test</a>
+  </div>
+
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <h1>Welcome to Your Dashboard 👋</h1>
+  <p>Select any feature from the left to continue.</p>
+</div>
+
+<script>
+// --- PROTECT PAGE (Check Login Token) ---
+if (!localStorage.getItem("token")) {
+  alert("Please login first!");
+  window.location.href = "auth.html";
+}
+
+// ---- LOGOUT FUNCTION ----
+function logout() {
+  localStorage.removeItem("token");
+  alert("Logged out successfully!");
+  window.location.href = "auth.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Materials - EduMate</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #CBC3E3 0%, #D8BFD8 50%, #E0B0FF 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Back to Dashboard Button */
+        .back-to-dashboard {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-dashboard:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #CBC3E3, #D8BFD8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Materials Grid */
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .material-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .material-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .material-header {
+            background: linear-gradient(135deg, #CBC3E3, #D8BFD8);
+            color: white;
+            padding: 20px;
+        }
+
+        .material-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .material-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .material-content {
+            padding: 20px;
+        }
+
+        .material-description {
+            color: #4a5568;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .material-modules {
+            margin-bottom: 15px;
+        }
+
+        .module-tag {
+            display: inline-block;
+            background: #f7fafc;
+            color: #4a5568;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin: 2px 4px 2px 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .material-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .access-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .access-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+
+        .download-btn {
+            background: #48bb78;
+            color: white;
+        }
+
+        .download-btn:hover {
+            background: #38a169;
+            transform: translateY(-1px);
+        }
+
+        /* University Sections */
+        .university-section {
+            margin-bottom: 50px;
+        }
+
+        .university-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .university-icon {
+            font-size: 2rem;
+            color: #667eea;
+        }
+
+        .university-info h2 {
+            font-size: 1.8rem;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .university-info p {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        /* Navigation */
+        .nav-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .materials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Back to Dashboard Button -->
+    <a href="dashboard.html" class="back-to-dashboard">
+        ← Back to Dashboard
+    </a>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-book-open"></i> VTU Study Materials</h1>
+            <p>Complete study materials, notes, and resources for Visvesvaraya Technological University students at Navodaya Institute of Technology Raichur</p>
+        </div>
+
+        <!-- VTU Study Materials -->
+        <div class="university-section">
+            <div class="university-header">
+                <div class="university-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="university-info">
+                    <h2>VTU Study Materials</h2>
+                    <p>Complete study materials for all VTU subjects with module-wise organization</p>
+                </div>
+            </div>
+
+            <div class="materials-grid">
+                <div class="material-card" onclick="window.open('https://vtucircle.com/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">Data Structures and Applications</div>
+                        <div class="material-meta">
+                            <span>BCS301</span>
+                            <span>CSE</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">22 Scheme complete notes covering arrays, linked lists, stacks, queues, trees, graphs, sorting, and searching algorithms with updated syllabus.</div>
+                        <div class="material-modules">
+                            <span class="module-tag">Module 1: Introduction</span>
+                            <span class="module-tag">Module 2: Linear Structures</span>
+                            <span class="module-tag">Module 3: Non-Linear Structures</span>
+                            <span class="module-tag">Module 4: Sorting & Searching</span>
+                            <span class="module-tag">Module 5: Advanced Topics</span>
+                        </div>
+                        <div class="material-actions">
+                            <a href="https://vtucircle.com/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Access Notes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-card" onclick="window.open('https://vtucircle.com/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">Database Management Systems</div>
+                        <div class="material-meta">
+                            <span>BCS501</span>
+                            <span>CSE</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">22 Scheme comprehensive DBMS notes covering SQL, normalization, transactions, concurrency, and database design principles with modern concepts.</div>
+                        <div class="material-modules">
+                            <span class="module-tag">Module 1: Introduction to DBMS</span>
+                            <span class="module-tag">Module 2: Relational Model</span>
+                            <span class="module-tag">Module 3: SQL & Query Processing</span>
+                            <span class="module-tag">Module 4: Transactions</span>
+                            <span class="module-tag">Module 5: Advanced Topics</span>
+                        </div>
+                        <div class="material-actions">
+                            <a href="https://vtucircle.com/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Access Notes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-card" onclick="window.open('https://vtucircle.com/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">Computer Networks</div>
+                        <div class="material-meta">
+                            <span>BCS502</span>
+                            <span>CSE</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">22 Scheme complete networking notes covering OSI model, TCP/IP protocols, routing algorithms, and modern network security.</div>
+                        <div class="material-modules">
+                            <span class="module-tag">Module 1: Network Fundamentals</span>
+                            <span class="module-tag">Module 2: Data Link Layer</span>
+                            <span class="module-tag">Module 3: Network Layer</span>
+                            <span class="module-tag">Module 4: Transport Layer</span>
+                            <span class="module-tag">Module 5: Application Layer</span>
+                        </div>
+                        <div class="material-actions">
+                            <a href="https://vtucircle.com/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Access Notes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-card" onclick="window.open('https://vtucircle.com/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">Operating Systems</div>
+                        <div class="material-meta">
+                            <span>BCS403</span>
+                            <span>CSE</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">22 Scheme detailed OS notes covering process management, memory management, file systems, and modern scheduling algorithms.</div>
+                        <div class="material-modules">
+                            <span class="module-tag">Module 1: Introduction</span>
+                            <span class="module-tag">Module 2: Process Management</span>
+                            <span class="module-tag">Module 3: Memory Management</span>
+                            <span class="module-tag">Module 4: File Systems</span>
+                            <span class="module-tag">Module 5: I/O & Storage</span>
+                        </div>
+                        <div class="material-actions">
+                            <a href="https://vtucircle.com/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Access Notes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-card" onclick="window.open('https://vtucircle.com/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">Web Technology</div>
+                        <div class="material-meta">
+                            <span>BCS601</span>
+                            <span>CSE</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">22 Scheme complete web technology notes covering HTML5, CSS3, JavaScript ES6+, React, Node.js, and modern web development.</div>
+                        <div class="material-modules">
+                            <span class="module-tag">Module 1: HTML & CSS</span>
+                            <span class="module-tag">Module 2: JavaScript & DOM</span>
+                            <span class="module-tag">Module 3: Server-side Programming</span>
+                            <span class="module-tag">Module 4: Databases</span>
+                            <span class="module-tag">Module 5: Modern Frameworks</span>
+                        </div>
+                        <div class="material-actions">
+                            <a href="https://vtucircle.com/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Access Notes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-card" onclick="window.open('https://vtucircle.com/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">Engineering Mathematics</div>
+                        <div class="material-meta">
+                            <span>BMAT301</span>
+                            <span>CSE</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">22 Scheme engineering mathematics notes covering advanced calculus, differential equations, linear algebra, and numerical methods.</div>
+                        <div class="material-modules">
+                            <span class="module-tag">Module 1: Differential Calculus</span>
+                            <span class="module-tag">Module 2: Integral Calculus</span>
+                            <span class="module-tag">Module 3: Differential Equations</span>
+                            <span class="module-tag">Module 4: Linear Algebra</span>
+                            <span class="module-tag">Module 5: Numerical Methods</span>
+                        </div>
+                        <div class="material-actions">
+                            <a href="https://vtucircle.com/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Access Notes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VTU Official Resources -->
+        <div class="university-section">
+            <div class="university-header">
+                <div class="university-icon">
+                    <i class="fas fa-university"></i>
+                </div>
+                <div class="university-info">
+                    <h2>VTU Official Resources</h2>
+                    <p>Official VTU websites and resources for Navodaya Institute students</p>
+                </div>
+            </div>
+
+            <div class="materials-grid">
+                <div class="material-card" onclick="window.open('https://vtu.ac.in/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">VTU Official Website</div>
+                        <div class="material-meta">
+                            <span>Official</span>
+                            <span>All Resources</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">Official VTU website with syllabus, notifications, results, and academic resources for all affiliated colleges including Navodaya Institute of Technology Raichur.</div>
+                        <div class="material-actions">
+                            <a href="https://vtu.ac.in/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Visit VTU Website
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-card" onclick="window.open('https://results.vtu.ac.in/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">VTU Results Portal</div>
+                        <div class="material-meta">
+                            <span>Official</span>
+                            <span>Examination Results</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">VTU examination results portal for Navodaya Institute students. Check semester results, revaluation results, and grade cards.</div>
+                        <div class="material-actions">
+                            <a href="https://results.vtu.ac.in/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Check Results
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-card" onclick="window.open('https://vtu.ac.in/en/scheme-and-syllabus/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">VTU Syllabus & Scheme</div>
+                        <div class="material-meta">
+                            <span>Official</span>
+                            <span>Curriculum</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">Complete VTU syllabus and scheme for all branches at Navodaya Institute. Download official curriculum, course outcomes, and assessment patterns.</div>
+                        <div class="material-actions">
+                            <a href="https://vtu.ac.in/en/scheme-and-syllabus/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Download Syllabus
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-card" onclick="window.open('https://www.navodaya.edu.in/', '_blank')">
+                    <div class="material-header">
+                        <div class="material-title">Navodaya Institute Website</div>
+                        <div class="material-meta">
+                            <span>College</span>
+                            <span>Raichur</span>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="material-description">Official website of Navodaya Institute of Technology Raichur. VTU affiliated engineering college with academic resources, notifications, and campus information.</div>
+                        <div class="material-actions">
+                            <a href="https://www.navodaya.edu.in/" target="_blank" class="action-btn access-btn">
+                                <i class="fas fa-external-link-alt"></i> Visit College Site
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add click tracking or additional functionality if needed
+        document.addEventListener('DOMContentLoaded', function() {
+            // Track material access
+            const materialCards = document.querySelectorAll('.material-card');
+            materialCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const title = this.querySelector('.material-title').textContent;
+                    console.log(`Accessed: ${title}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

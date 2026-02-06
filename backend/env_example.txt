@@ -1,0 +1,8 @@
+# OpenRouter API Key for summarization
+OPENROUTER_API_KEY=sk-or-v1-your-openrouter-api-key-here
+
+# JWT Secret for authentication
+JWT_SECRET=your-jwt-secret-key-here
+
+# MongoDB Connection String (if needed)
+# MONGODB_URI=mongodb://localhost:27017/edu_mini
